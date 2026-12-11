@@ -1,14 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, Minus } from "lucide-react";
+import { useState } from "react";
 
 import { useAdmin } from "@/components/admin/store";
-import { PageTitle } from "@/components/admin/ui";
+import { adminInput, PageTitle } from "@/components/admin/ui";
+import { Button } from "@/components/ui/button";
 import { fmtDate, permissions, ROLES } from "@/lib/admin/data";
 
 export const Route = createFileRoute("/admin/settings")({ component: SettingsPage });
 
 function SettingsPage() {
-  const { audit } = useAdmin();
+  const { audit, campDays, setCampDays, can } = useAdmin();
+  const [date, setDate] = useState("");
   const card = "border border-border bg-card p-6";
   const mark = (v: boolean) =>
     v ? (
@@ -23,8 +26,56 @@ function SettingsPage() {
         <section className={card}>
           <h2 className="text-base font-bold text-primary">Annual camp dates</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Persistent camp-date storage is not configured in the existing Supabase schema.
+            Configure the dates shown in the annual camp volunteer form.
           </p>
+          {campDays.length === 0 ? (
+            <p className="mt-4 text-sm text-muted-foreground">No camp dates configured.</p>
+          ) : (
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {campDays.map((campDate) => (
+                <li
+                  key={campDate}
+                  className="flex items-center gap-2 border border-input px-2.5 py-1 text-sm"
+                >
+                  {fmtDate(campDate)}
+                  {can.manage && (
+                    <button
+                      type="button"
+                      className="text-muted-foreground hover:text-destructive"
+                      aria-label={`Remove ${fmtDate(campDate)}`}
+                      onClick={() =>
+                        void setCampDays(campDays.filter((value) => value !== campDate))
+                      }
+                    >
+                      ×
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          {can.manage && (
+            <form
+              className="mt-4 flex gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (date && !campDays.includes(date)) {
+                  void setCampDays([...campDays, date].sort()).then(() => setDate(""));
+                }
+              }}
+            >
+              <input
+                type="date"
+                aria-label="Camp date"
+                value={date}
+                onChange={(event) => setDate(event.target.value)}
+                className={adminInput}
+              />
+              <Button type="submit" disabled={!date}>
+                Add date
+              </Button>
+            </form>
+          )}
         </section>
 
         <section className={card}>

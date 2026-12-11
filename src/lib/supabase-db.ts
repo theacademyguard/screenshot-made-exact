@@ -96,3 +96,18 @@ export interface AuditLogRow {
   details: Record<string, unknown>;
   created_at: string;
 }
+
+export interface CampDateRow {
+  id: string;
+  camp_date: string;
+  created_by: string | null;
+  created_at: string;
+}
+
+export interface ApplicationNoteRow {
+  id: string;
+  application_id: string;
+  author_user_id: string | null;
+  note: string;
+  created_at: string;
+}

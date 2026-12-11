@@ -19,6 +19,8 @@ import type {
   ApplicationRow,
   AuditLogRow,
   BranchRow,
+  CampDateRow,
+  ApplicationNoteRow,
   PersonnelRow,
 } from "@/lib/supabase-db";
 
@@ -47,7 +49,7 @@ interface Store {
   addNote: (id: string, text: string) => Promise<void>;
   getDocumentUrl: (document: ApplicationDocumentRow) => Promise<string>;
   campDays: string[];
-  setCampDays: (d: string[]) => void;
+  setCampDays: (d: string[]) => Promise<void>;
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -64,170 +66,196 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [audit, setAudit] = useState<AuditEntry[]>([]);
   const [campDays, setCampDays] = useState<string[]>([]);
 
-  const loadData = useCallback(async (currentSession: Session) => {
-    setLoading(true);
-    setDataError("");
-    try {
-      const profileResult = await supabase
-        .from("admin_profiles")
-        .select("user_id,full_name,role,is_active")
-        .eq("user_id", currentSession.user.id)
-        .maybeSingle();
-      if (profileResult.error) throw profileResult.error;
-      const profile = profileResult.data as AdminProfileRow | null;
-      if (!profile?.is_active)
-        throw new Error("This account is not an active Academy Guards administrator.");
+  const loadData = useCallback(
+    async (currentSession: Session) => {
+      setLoading(true);
+      setDataError("");
+      try {
+        const profileResult = await supabase
+          .from("admin_profiles")
+          .select("user_id,full_name,role,is_active")
+          .eq("user_id", currentSession.user.id)
+          .maybeSingle();
+        if (profileResult.error) throw profileResult.error;
+        const profile = profileResult.data as AdminProfileRow | null;
+        if (!profile?.is_active)
+          throw new Error("This account is not an active Academy Guards administrator.");
 
-      const roleMap: Record<AdminProfileRow["role"], Role> = {
-        super_admin: "Super Administrator",
-        admin: "Super Administrator",
-        reviewer: "Reviewing Officer",
-        records_officer: "Read-only Officer",
-      };
-      setRole(roleMap[profile.role]);
+        const roleMap: Record<AdminProfileRow["role"], Role> = {
+          super_admin: "Super Administrator",
+          admin: "Super Administrator",
+          reviewer: "Reviewing Officer",
+          records_officer: "Read-only Officer",
+        };
+        setRole(roleMap[profile.role]);
 
-      const [
-        applicationsResult,
-        branchesResult,
-        personnelResult,
-        detailsResult,
-        documentsResult,
-        healthResult,
-        auditResult,
-      ] = await Promise.all([
-        supabase.from("applications").select("*").order("submitted_at", { ascending: false }),
-        supabase.from("branches").select("*").order("name"),
-        supabase.from("personnel").select("*").order("full_name"),
-        supabase.from("application_details").select("*"),
-        supabase.from("application_documents").select("*"),
-        supabase.from("application_health_details").select("*"),
-        supabase
-          .from("audit_logs")
-          .select("*")
-          .order("created_at", { ascending: false })
-          .limit(500),
-      ]);
-
-      if (applicationsResult.error) throw applicationsResult.error;
-      if (branchesResult.error) throw branchesResult.error;
-      if (personnelResult.error) throw personnelResult.error;
-
-      const applications = (applicationsResult.data ?? []) as ApplicationRow[];
-      const branches = (branchesResult.data ?? []) as BranchRow[];
-      const personnel = (personnelResult.data ?? []) as PersonnelRow[];
-      const details = (detailsResult.data ?? []) as ApplicationDetailRow[];
-      const documents = (documentsResult.data ?? []) as ApplicationDocumentRow[];
-      const health = (healthResult.data ?? []) as ApplicationHealthRow[];
-      const logs = (auditResult.data ?? []) as AuditLogRow[];
-      setBranchRows(branches);
-      setPersonnelRows(personnel);
-
-      const detailsById = new Map(details.map((row) => [row.application_id, row]));
-      const documentsById = new Map<string, ApplicationDocumentRow[]>();
-      for (const document of documents) {
-        documentsById.set(document.application_id, [
-          ...(documentsById.get(document.application_id) ?? []),
-          document,
+        const [
+          applicationsResult,
+          branchesResult,
+          personnelResult,
+          detailsResult,
+          documentsResult,
+          healthResult,
+          auditResult,
+          campDatesResult,
+          applicationNotesResult,
+        ] = await Promise.all([
+          supabase.from("applications").select("*").order("submitted_at", { ascending: false }),
+          supabase.from("branches").select("*").order("name"),
+          supabase.from("personnel").select("*").order("full_name"),
+          supabase.from("application_details").select("*"),
+          supabase.from("application_documents").select("*"),
+          supabase.from("application_health_details").select("*"),
+          supabase
+            .from("audit_logs")
+            .select("*")
+            .order("created_at", { ascending: false })
+            .limit(500),
+          supabase.from("camp_dates").select("*").order("camp_date", { ascending: true }),
+          supabase.from("application_notes").select("*").order("created_at", { ascending: false }),
         ]);
+
+        if (applicationsResult.error) throw applicationsResult.error;
+        if (branchesResult.error) throw branchesResult.error;
+        if (personnelResult.error) throw personnelResult.error;
+
+        const applications = (applicationsResult.data ?? []) as ApplicationRow[];
+        const branches = (branchesResult.data ?? []) as BranchRow[];
+        const personnel = (personnelResult.data ?? []) as PersonnelRow[];
+        const details = (detailsResult.data ?? []) as ApplicationDetailRow[];
+        const documents = (documentsResult.data ?? []) as ApplicationDocumentRow[];
+        const health = (healthResult.data ?? []) as ApplicationHealthRow[];
+        const logs = (auditResult.data ?? []) as AuditLogRow[];
+        const campDates = (campDatesResult.data ?? []) as CampDateRow[];
+        const applicationNotes = (applicationNotesResult.data ?? []) as ApplicationNoteRow[];
+        setBranchRows(branches);
+        setPersonnelRows(personnel);
+        setCampDays(campDates.map((row) => row.camp_date));
+
+        const detailsById = new Map(details.map((row) => [row.application_id, row]));
+        const documentsById = new Map<string, ApplicationDocumentRow[]>();
+        for (const document of documents) {
+          documentsById.set(document.application_id, [
+            ...(documentsById.get(document.application_id) ?? []),
+            document,
+          ]);
+        }
+        const healthById = new Map(health.map((row) => [row.application_id, row]));
+        const branchesById = new Map(branches.map((branch) => [branch.id, branch]));
+        const notesByApplication = new Map<string, ApplicationNoteRow[]>();
+        for (const note of applicationNotes) {
+          notesByApplication.set(note.application_id, [
+            ...(notesByApplication.get(note.application_id) ?? []),
+            note,
+          ]);
+        }
+
+        const statusMap: Record<ApplicationRow["status"], Status> = {
+          submitted: "Submitted",
+          under_review: "Under Review",
+          shortlisted: "Additional Information Required",
+          approved: "Approved",
+          rejected: "Rejected",
+          withdrawn: "Rejected",
+          completed: "Approved",
+        };
+        const categoryMap: Record<ApplicationRow["application_type"], Submission["category"]> = {
+          recruitment: "recruitment",
+          regularization: "regularization",
+          camp_volunteer: "volunteer",
+        };
+
+        setSubmissions(
+          applications.map((application) => {
+            const detail = detailsById.get(application.id);
+            const form = detail?.form_data ?? {};
+            const state = typeof form.stateOfOrigin === "string" ? form.stateOfOrigin : "";
+            const branch = application.branch_id
+              ? (branchesById.get(application.branch_id)?.name ?? "")
+              : "";
+            const healthRow = healthById.get(application.id);
+            const healthRows: [string, string][] | null = healthRow
+              ? Object.entries(healthRow.health_data).map(([key, value]) => [
+                  key,
+                  typeof value === "string" ? value : JSON.stringify(value),
+                ])
+              : null;
+            const fileRows = documentsById.get(application.id) ?? [];
+            const allRows: [string, string][] = Object.entries(form)
+              .filter(
+                ([key]) =>
+                  ![
+                    "medicalCondition",
+                    "medicalDetails",
+                    "disability",
+                    "disabilityDetails",
+                    "bloodGroup",
+                    "genotype",
+                    "physicallyFit",
+                  ].includes(key),
+              )
+              .filter(([, value]) => typeof value === "string" || typeof value === "boolean")
+              .map(([key, value]) => [
+                key.replace(/([A-Z])/g, " $1").replace(/^./, (letter) => letter.toUpperCase()),
+                String(value),
+              ]);
+
+            return {
+              id: application.id,
+              reference: application.reference_number,
+              category: categoryMap[application.application_type],
+              fullName: application.applicant_name,
+              gender: typeof form.gender === "string" ? form.gender : "",
+              phone: application.phone,
+              email: application.email ?? "",
+              state,
+              branch,
+              nin: detail?.nin ?? "",
+              submittedAt: application.submitted_at,
+              status: statusMap[application.status],
+              sections: [{ title: "Application Details", rows: allRows }],
+              health: healthRows,
+              documents: fileRows.map(
+                (document) => document.original_filename ?? document.document_type,
+              ),
+              documentRows: fileRows,
+              notes: (notesByApplication.get(application.id) ?? []).map((note) => ({
+                at: note.created_at,
+                by: role,
+                text: note.note,
+              })),
+            };
+          }),
+        );
+
+        setAudit(
+          logs.map((log) => ({
+            at: log.created_at,
+            by: "Super Administrator",
+            action: log.action,
+            target: log.entity_type + (log.entity_id ? ` · ${log.entity_id}` : ""),
+          })),
+        );
+
+        if (
+          detailsResult.error ||
+          documentsResult.error ||
+          healthResult.error ||
+          auditResult.error
+        ) {
+          setDataError("Some restricted records could not be loaded for this role.");
+        }
+      } catch (error) {
+        setDataError(error instanceof Error ? error.message : "Unable to load Supabase records.");
+        setSubmissions([]);
+        setPersonnelRows([]);
+        setBranchRows([]);
+      } finally {
+        setLoading(false);
       }
-      const healthById = new Map(health.map((row) => [row.application_id, row]));
-      const branchesById = new Map(branches.map((branch) => [branch.id, branch]));
-
-      const statusMap: Record<ApplicationRow["status"], Status> = {
-        submitted: "Submitted",
-        under_review: "Under Review",
-        shortlisted: "Additional Information Required",
-        approved: "Approved",
-        rejected: "Rejected",
-        withdrawn: "Rejected",
-        completed: "Approved",
-      };
-      const categoryMap: Record<ApplicationRow["application_type"], Submission["category"]> = {
-        recruitment: "recruitment",
-        regularization: "regularization",
-        camp_volunteer: "volunteer",
-      };
-
-      setSubmissions(
-        applications.map((application) => {
-          const detail = detailsById.get(application.id);
-          const form = detail?.form_data ?? {};
-          const state = typeof form.stateOfOrigin === "string" ? form.stateOfOrigin : "";
-          const branch = application.branch_id
-            ? (branchesById.get(application.branch_id)?.name ?? "")
-            : "";
-          const healthRow = healthById.get(application.id);
-          const healthRows: [string, string][] | null = healthRow
-            ? Object.entries(healthRow.health_data).map(([key, value]) => [
-                key,
-                typeof value === "string" ? value : JSON.stringify(value),
-              ])
-            : null;
-          const fileRows = documentsById.get(application.id) ?? [];
-          const allRows: [string, string][] = Object.entries(form)
-            .filter(
-              ([key]) =>
-                ![
-                  "medicalCondition",
-                  "medicalDetails",
-                  "disability",
-                  "disabilityDetails",
-                  "bloodGroup",
-                  "genotype",
-                  "physicallyFit",
-                ].includes(key),
-            )
-            .filter(([, value]) => typeof value === "string" || typeof value === "boolean")
-            .map(([key, value]) => [
-              key.replace(/([A-Z])/g, " $1").replace(/^./, (letter) => letter.toUpperCase()),
-              String(value),
-            ]);
-
-          return {
-            id: application.id,
-            reference: application.reference_number,
-            category: categoryMap[application.application_type],
-            fullName: application.applicant_name,
-            gender: typeof form.gender === "string" ? form.gender : "",
-            phone: application.phone,
-            email: application.email ?? "",
-            state,
-            branch,
-            nin: detail?.nin ?? "",
-            submittedAt: application.submitted_at,
-            status: statusMap[application.status],
-            sections: [{ title: "Application Details", rows: allRows }],
-            health: healthRows,
-            documents: fileRows.map(
-              (document) => document.original_filename ?? document.document_type,
-            ),
-            documentRows: fileRows,
-            notes: [],
-          };
-        }),
-      );
-
-      setAudit(
-        logs.map((log) => ({
-          at: log.created_at,
-          by: "Super Administrator",
-          action: log.action,
-          target: log.entity_type + (log.entity_id ? ` · ${log.entity_id}` : ""),
-        })),
-      );
-
-      if (detailsResult.error || documentsResult.error || healthResult.error || auditResult.error) {
-        setDataError("Some restricted records could not be loaded for this role.");
-      }
-    } catch (error) {
-      setDataError(error instanceof Error ? error.message : "Unable to load Supabase records.");
-      setSubmissions([]);
-      setPersonnelRows([]);
-      setBranchRows([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    },
+    [role],
+  );
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -306,7 +334,33 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       audit,
       log,
       campDays,
-      setCampDays,
+      setCampDays: async (dates) => {
+        if (!permissions[role].manage) return;
+        const additions = dates.filter((date) => !campDays.includes(date));
+        const removals = campDays.filter((date) => !dates.includes(date));
+        for (const date of additions) {
+          const { error } = await supabase.from("camp_dates").insert({
+            camp_date: date,
+            created_by: session?.user.id ?? null,
+          });
+          if (error) {
+            setDataError(error.message);
+            return;
+          }
+        }
+        for (const date of removals) {
+          const { error } = await supabase.from("camp_dates").delete().eq("camp_date", date);
+          if (error) {
+            setDataError(error.message);
+            return;
+          }
+        }
+        setCampDays(dates);
+        await log(
+          additions.length > 0 ? "Camp dates updated" : "Camp date removed",
+          dates.join(", "),
+        );
+      },
       getDocumentUrl,
       setStatus: async (id, status) => {
         if (!permissions[role].manage) return;
@@ -336,6 +390,15 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       addNote: async (id, text) => {
         if (!permissions[role].manage) return;
         const item = submissions.find((s) => s.id === id);
+        const { error } = await supabase.from("application_notes").insert({
+          application_id: id,
+          author_user_id: session?.user.id ?? null,
+          note: text,
+        });
+        if (error) {
+          setDataError(error.message);
+          return;
+        }
         setSubmissions((list) =>
           list.map((s) =>
             s.id === id

@@ -10,12 +10,6 @@ export const site = {
     "Academy Guards is committed to responsible security service, personnel development and the protection of people and communities.",
 } as const;
 
-// Camp dates are configured by administrators; none are published until confirmed.
-export const campConfig: { name: string; days: string[] } = {
-  name: "Annual Camp",
-  days: [],
-};
-
 export const pathways = [
   {
     key: "recruitment",
