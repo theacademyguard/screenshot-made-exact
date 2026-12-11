@@ -18,6 +18,7 @@ export interface Submission {
   sections: { title: string; rows: [string, string][] }[];
   health: [string, string][] | null;
   documents: string[];
+  documentRows?: import("@/lib/supabase-db").ApplicationDocumentRow[];
   notes: Note[];
 }
 export interface Person { id: string; fullName: string; branch: string; position: string; phone: string; email: string; status: "Active" | "On Leave" | "Inactive"; joined: string; state: string }

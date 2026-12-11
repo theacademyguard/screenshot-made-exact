@@ -12,13 +12,46 @@ const tone: Record<string, string> = {
   Active: "border-success/40 bg-success/10 text-success",
   "On Leave": "border-warning/40 bg-warning/10 text-warning",
   Inactive: "border-input bg-muted text-muted-foreground",
+  active: "border-success/40 bg-success/10 text-success",
+  inactive: "border-input bg-muted text-muted-foreground",
+  suspended: "border-warning/40 bg-warning/10 text-warning",
+  discharged: "border-input bg-muted text-muted-foreground",
 };
 
-export function StatusBadge({ status }: { status: Status | "Active" | "On Leave" | "Inactive" }) {
-  return <span className={cn("inline-block whitespace-nowrap border px-2 py-0.5 text-xs font-semibold", tone[status])}>{status === "Additional Information Required" ? "Info Required" : status}</span>;
+export function StatusBadge({
+  status,
+}: {
+  status:
+    | Status
+    | "Active"
+    | "On Leave"
+    | "Inactive"
+    | "active"
+    | "inactive"
+    | "suspended"
+    | "discharged";
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-block whitespace-nowrap border px-2 py-0.5 text-xs font-semibold",
+        tone[status],
+      )}
+    >
+      {status === "Additional Information Required" ? "Info Required" : status}
+    </span>
+  );
 }
 
-export function PageTitle({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
+export function PageTitle({
+  title,
+  children,
+  action,
+}: {
+  title: string;
+  children?: ReactNode;
+  action?: ReactNode;
+}) {
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
@@ -45,9 +78,14 @@ export function Bars({ rows }: { rows: [string, number][] }) {
   return (
     <ul className="space-y-3">
       {rows.map(([label, n]) => (
-        <li key={label} className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_2rem] items-center gap-3 text-sm">
+        <li
+          key={label}
+          className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_2rem] items-center gap-3 text-sm"
+        >
           <span className="truncate text-foreground/80">{label}</span>
-          <span className="h-4 bg-secondary"><span className="block h-full bg-primary" style={{ width: `${(n / max) * 100}%` }} /></span>
+          <span className="h-4 bg-secondary">
+            <span className="block h-full bg-primary" style={{ width: `${(n / max) * 100}%` }} />
+          </span>
           <span className="text-right font-semibold tabular-nums">{n}</span>
         </li>
       ))}
@@ -55,4 +93,5 @@ export function Bars({ rows }: { rows: [string, number][] }) {
   );
 }
 
-export const adminInput = "border border-input bg-background px-3 py-2 text-sm outline-hidden focus:border-primary focus:ring-2 focus:ring-ring/30";
+export const adminInput =
+  "border border-input bg-background px-3 py-2 text-sm outline-hidden focus:border-primary focus:ring-2 focus:ring-ring/30";
