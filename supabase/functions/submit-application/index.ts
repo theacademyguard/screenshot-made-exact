@@ -93,18 +93,6 @@ Deno.serve(async (request: Request) => {
   const supabase = createClient(supabaseUrl, secretKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
-  const { data: duplicate, error: duplicateError } = await supabase
-    .from("application_details")
-    .select("application_id")
-    .eq("nin", nin)
-    .limit(1);
-  if (duplicateError) {
-    console.error("Duplicate application check failed", duplicateError.message);
-    return json({ error: "Unable to submit this application right now." }, 503);
-  }
-  if ((duplicate?.length ?? 0) > 0) {
-    return json({ error: "An application has already been submitted with this NIN." }, 409);
-  }
 
   const uploaded: { path: string; row: Record<string, unknown> }[] = [];
   try {

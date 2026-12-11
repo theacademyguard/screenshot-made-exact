@@ -51,7 +51,6 @@ export const values = [
   { title: "Commitment to Humanity", text: "Service directed at the betterment of people." },
 ] as const;
 
-// Draft categories only. Not a statement of licensed or currently operational services.
 export const services = [
   {
     title: "Security Operations",
