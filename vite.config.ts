@@ -9,7 +9,7 @@ export default defineConfig({
   plugins: [
     tsConfigPaths(),
     tanstackStart({ server: { entry: "server" } }),
-    nitro(),
+    nitro({ preset: "vercel" }),
     react(),
     tailwindcss(),
   ],
