@@ -4,6 +4,7 @@ export interface FileValue {
   size: number;
   type: string;
   previewUrl: string | null;
+  file?: File;
 }
 export type Value = string | boolean | string[] | FileValue | null;
 export type Values = Record<string, Value>;

@@ -94,7 +94,7 @@ function FieldControl({ field, value, values, error, onChange }: { field: Field;
           onChange={(e) => {
             const f = e.target.files?.[0];
             e.target.value = "";
-            if (f) onChange({ name: f.name, size: f.size, type: f.type, previewUrl: f.type.startsWith("image/") ? URL.createObjectURL(f) : null });
+            if (f) onChange({ name: f.name, size: f.size, type: f.type, file: f, previewUrl: f.type.startsWith("image/") ? URL.createObjectURL(f) : null });
           }}
         />
         {help}{err}
@@ -139,6 +139,9 @@ export function MultiStepForm({ config }: { config: FormConfig }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [phase, setPhase] = useState<"form" | "review" | "done">("form");
   const [reference, setReference] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const startedAt = useRef(Date.now());
   const top = useRef<HTMLDivElement>(null);
   const total = config.steps.length;
   const step = config.steps[index] ?? config.steps[0];
@@ -162,7 +165,7 @@ export function MultiStepForm({ config }: { config: FormConfig }) {
     if (index === total - 1) { setReached(total); setErrors({}); setPhase("review"); scrollTop(); } else goTo(index + 1);
   };
 
-  const submit = () => {
+  const submit = async () => {
     const today = todayIso();
     for (let i = 0; i < total; i++) {
       const s = config.steps[i];
@@ -170,9 +173,51 @@ export function MultiStepForm({ config }: { config: FormConfig }) {
       const found = validateStep(s, values, today);
       if (Object.keys(found).length > 0) { goTo(i); setErrors(found); return; }
     }
-    setReference(makeReference(config.prefix, new Date(), Math.random));
-    setPhase("done");
-    scrollTop();
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      const payload: Record<string, unknown> = {
+        _formType: config.key,
+        _startedAt: startedAt.current,
+        _website: "",
+      };
+      const body = new FormData();
+
+      for (const [key, value] of Object.entries(values)) {
+        if (isFile(value)) {
+          if (value.file) body.append(`file:${key}`, value.file, value.name);
+        } else {
+          payload[key] = value;
+        }
+      }
+
+      body.append("payload", JSON.stringify(payload));
+
+      const baseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+      if (!baseUrl || !anonKey) {
+        throw new Error("The application service is not configured. Please contact Academy Guards.");
+      }
+
+      const response = await fetch(`${baseUrl}/functions/v1/submit-application`, {
+        method: "POST",
+        headers: { apikey: anonKey },
+        body,
+      });
+
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.success !== true || typeof result.reference !== "string") {
+        throw new Error(typeof result.error === "string" ? result.error : "We could not submit your application. Please try again.");
+      }
+
+      setReference(result.reference);
+      setPhase("done");
+      scrollTop();
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : "Submission failed. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (!step) return null;
@@ -197,7 +242,7 @@ export function MultiStepForm({ config }: { config: FormConfig }) {
             <p className="mt-6 text-xs font-bold uppercase tracking-widest text-muted-foreground">Reference number</p>
             <p data-testid="reference" className="mt-1 text-2xl font-extrabold tracking-wider text-primary">{reference}</p>
             <p className="mt-6 border-l-4 border-warning bg-muted p-4 text-left text-sm leading-relaxed text-foreground/85">
-              <strong>Preview mode:</strong> this website is not yet connected for live submissions, so your details were not saved or sent. For enquiries, contact {site.phone}.
+              Your application has been securely received. Keep your reference number for future enquiries. For assistance, contact {site.phone}.
             </p>
             <Button asChild className="mt-6" variant="outline"><Link to="/personnel">Back to Personnel &amp; Applications</Link></Button>
           </div>
@@ -253,7 +298,12 @@ export function MultiStepForm({ config }: { config: FormConfig }) {
                 </div>
                 <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
                   <Button type="button" variant="outline" onClick={() => goTo(total - 1)}><ArrowLeft aria-hidden /> Back</Button>
-                  <Button type="button" variant="accent" size="lg" onClick={submit}>Submit</Button>
+                  <div className="flex flex-col items-end gap-3">
+                    <Button type="button" variant="accent" size="lg" onClick={submit} disabled={submitting}>
+                      {submitting ? "Submitting…" : "Submit application"}
+                    </Button>
+                    {submitError && <p role="alert" className="max-w-md text-sm font-medium text-destructive">{submitError}</p>}
+                  </div>
                 </div>
               </div>
             ) : (
