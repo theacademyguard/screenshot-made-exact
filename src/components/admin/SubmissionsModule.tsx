@@ -70,7 +70,15 @@ function Detail({ item }: { item: Submission }) {
             id="status"
             value={item.status}
             disabled={!can.manage}
-            onChange={(e) => setStatus(item.id, e.target.value as Status)}
+            onChange={(e) => {
+              const nextStatus = e.target.value as Status;
+              if (nextStatus === "Rejected") {
+                const reason = window.prompt("Enter the reason for rejection:");
+                if (!reason?.trim()) return;
+                void addNote(item.id, `Rejection reason: ${reason.trim()}`);
+              }
+              void setStatus(item.id, nextStatus);
+            }}
             className={`${adminInput} mt-1 block w-full disabled:opacity-60`}
           >
             {STATUSES.map((s) => (

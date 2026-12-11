@@ -42,10 +42,12 @@ const nav = [
 ] as const;
 
 function Shell() {
-  const { role, session, loading, authError, signIn, signOut, dataError } = useAdmin();
+  const { role, session, loading, authError, signIn, signOut, resetPassword, dataError } =
+    useAdmin();
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [recovery, setRecovery] = useState(false);
 
   if (!loading && !session) {
     return (
@@ -53,7 +55,7 @@ function Shell() {
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            void signIn(email, password);
+            if (!recovery) void signIn(email, password);
           }}
           className="w-full max-w-md border border-border border-t-4 border-t-primary bg-card p-6 sm:p-8"
         >
@@ -74,21 +76,25 @@ function Shell() {
             onChange={(event) => setEmail(event.target.value)}
             className={`${adminInput} mt-1.5 w-full`}
           />
-          <label
-            className="mt-4 block text-sm font-semibold text-foreground"
-            htmlFor="admin-password"
-          >
-            Password
-          </label>
-          <input
-            id="admin-password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            className={`${adminInput} mt-1.5 w-full`}
-          />
+          {!recovery && (
+            <>
+              <label
+                className="mt-4 block text-sm font-semibold text-foreground"
+                htmlFor="admin-password"
+              >
+                Password
+              </label>
+              <input
+                id="admin-password"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                className={`${adminInput} mt-1.5 w-full`}
+              />
+            </>
+          )}
           {authError && (
             <p
               role="alert"
@@ -97,11 +103,28 @@ function Shell() {
               {authError}
             </p>
           )}
+          {recovery ? (
+            <button
+              type="button"
+              onClick={() => void resetPassword(email)}
+              className="mt-6 inline-flex min-h-10 w-full items-center justify-center bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+            >
+              Send recovery link
+            </button>
+          ) : (
+            <button
+              type="submit"
+              className="mt-6 inline-flex min-h-10 w-full items-center justify-center bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+            >
+              Sign in
+            </button>
+          )}
           <button
-            type="submit"
-            className="mt-6 inline-flex min-h-10 w-full items-center justify-center bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+            type="button"
+            onClick={() => setRecovery((value) => !value)}
+            className="mt-4 text-sm font-semibold text-primary hover:underline"
           >
-            Sign in
+            {recovery ? "Back to sign-in" : "Forgot password?"}
           </button>
         </form>
       </main>

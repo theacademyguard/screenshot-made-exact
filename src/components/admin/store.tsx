@@ -50,6 +50,12 @@ interface Store {
   getDocumentUrl: (document: ApplicationDocumentRow) => Promise<string>;
   campDays: string[];
   setCampDays: (d: string[]) => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
+  updatePersonnel: (
+    id: string,
+    changes: Partial<Pick<PersonnelRow, "full_name" | "phone" | "email" | "branch_id" | "personnel_type" | "status">>,
+  ) => Promise<void>;
+  saveBranch: (branch: Partial<BranchRow> & { name: string }) => Promise<void>;
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -287,6 +293,15 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
   }, []);
 
+  const resetPassword = useCallback(async (email: string) => {
+    setAuthError("");
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/admin`,
+    });
+    if (error) setAuthError(error.message);
+    else setAuthError("If an administrator account exists for that email, a recovery link has been sent.");
+  }, []);
+
   const log = useCallback(
     async (action: string, target: string) => {
       setAudit((a) => [{ at: new Date().toISOString(), by: role, action, target }, ...a]);
@@ -337,6 +352,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       audit,
       log,
       campDays,
+      resetPassword,
       setCampDays: async (dates) => {
         if (!permissions[role].manageCampDates) return;
         const additions = dates.filter((date) => !campDays.includes(date));
@@ -365,6 +381,60 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         );
       },
       getDocumentUrl,
+      resetPassword,
+      updatePersonnel: async (id, changes) => {
+        if (!permissions[role].manage) return;
+        const { data, error } = await supabase
+          .from("personnel")
+          .update(changes)
+          .eq("id", id)
+          .select("id")
+          .maybeSingle();
+        if (error) {
+          setDataError(error.message);
+          return;
+        }
+        if (!data) {
+          setDataError("The personnel record was not updated. Your account may not have permission.");
+          return;
+        }
+        setPersonnelRows((rows) =>
+          rows.map((row) => (row.id === id ? { ...row, ...changes, updated_at: new Date().toISOString() } : row)),
+        );
+        await log("Personnel record updated", id);
+      },
+      saveBranch: async (branch) => {
+        if (!permissions[role].manage) return;
+        if (branch.id) {
+          const { error } = await supabase
+            .from("branches")
+            .update({
+              name: branch.name,
+              location: branch.location,
+              contact_phone: branch.contact_phone,
+              is_active: branch.is_active,
+            })
+            .eq("id", branch.id);
+          if (error) {
+            setDataError(error.message);
+            return;
+          }
+        } else {
+          const { error } = await supabase.from("branches").insert({
+            name: branch.name,
+            location: branch.location,
+            contact_phone: branch.contact_phone,
+            is_active: branch.is_active ?? true,
+          });
+          if (error) {
+            setDataError(error.message);
+            return;
+          }
+        }
+        await log(branch.id ? "Branch updated" : "Branch created", branch.name);
+        const { data } = await supabase.from("branches").select("*").order("name");
+        if (data) setBranchRows(data as BranchRow[]);
+      },
       setStatus: async (id, status) => {
         if (!permissions[role].manage) return;
         const item = submissions.find((s) => s.id === id);
@@ -398,6 +468,19 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         }
         setSubmissions((list) => list.map((s) => (s.id === id ? { ...s, status } : s)));
         await log(`Status changed to “${status}”`, item?.reference ?? id);
+        if (status === "Approved" && item?.category !== "volunteer") {
+          const { error: personnelError } =
+            await supabase.rpc("approve_application_and_create_personnel", {
+              p_application_id: id,
+            });
+          if (personnelError) {
+            setDataError(
+              `The application was approved, but the personnel record could not be created: ${personnelError.message}`,
+            );
+          } else {
+            await log("Personnel record created or confirmed", item?.reference ?? id);
+          }
+        }
         try {
           const { data, error: notificationError } = await supabase.functions.invoke(
             "notify-application-status",
@@ -462,6 +545,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       log,
       campDays,
       getDocumentUrl,
+      resetPassword,
     ],
   );
 

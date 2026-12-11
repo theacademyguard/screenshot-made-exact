@@ -120,7 +120,7 @@ begin
       consented_at
     )
     values (v_application_id, p_health_data, true, now());
-  end;
+  end if;
 
   return v_application_id;
 end;
@@ -153,7 +153,7 @@ begin
   where id = p_application_id
   for update;
 
-  if not found then raise exception 'Application not found'; end;
+  if not found then raise exception 'Application not found'; end if;
   if v_application.application_type = 'camp_volunteer' then
     raise exception 'Camp volunteers cannot become permanent personnel';
   end if;
@@ -222,3 +222,52 @@ $$;
 revoke all on function public.approve_application_and_create_personnel(uuid)
   from public, anon, authenticated;
 grant execute on function public.approve_application_and_create_personnel(uuid) to authenticated;
+
+grant select on public.personnel to authenticated;
+grant update (full_name, phone, email, branch_id, personnel_type, status, joined_at) on public.personnel to authenticated;
+alter table public.personnel enable row level security;
+
+drop policy if exists "Active staff view personnel"
+  on public.personnel;
+create policy "Active staff view personnel"
+  on public.personnel
+  for select
+  to authenticated
+  using (
+    private.is_active_ag_role(
+      array['super_admin', 'admin', 'reviewer', 'records_officer']
+    )
+  );
+
+drop policy if exists "Administrators edit personnel"
+  on public.personnel;
+create policy "Administrators edit personnel"
+  on public.personnel
+  for update
+  to authenticated
+  using (private.is_active_ag_role(array['super_admin', 'admin']))
+  with check (private.is_active_ag_role(array['super_admin', 'admin']));
+
+grant select, insert, update on public.branches to authenticated;
+alter table public.branches enable row level security;
+
+drop policy if exists "Active staff view branches"
+  on public.branches;
+create policy "Active staff view branches"
+  on public.branches
+  for select
+  to authenticated
+  using (
+    private.is_active_ag_role(
+      array['super_admin', 'admin', 'reviewer', 'records_officer']
+    )
+  );
+
+drop policy if exists "Administrators manage branches"
+  on public.branches;
+create policy "Administrators manage branches"
+  on public.branches
+  for all
+  to authenticated
+  using (private.is_active_ag_role(array['super_admin', 'admin']))
+  with check (private.is_active_ag_role(array['super_admin', 'admin']));
