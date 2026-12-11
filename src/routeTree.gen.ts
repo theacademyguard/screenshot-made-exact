@@ -10,33 +10,247 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as ServicesRouteImport } from './routes/services'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminBranchesRouteImport } from './routes/admin.branches'
+import { Route as AdminRecruitmentRouteImport } from './routes/admin.recruitment'
+import { Route as AdminRegularizationRouteImport } from './routes/admin.regularization'
+import { Route as AdminReportsRouteImport } from './routes/admin.reports'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminVolunteersRouteImport } from './routes/admin.volunteers'
+import { Route as PersonnelIndexRouteImport } from './routes/personnel.index'
+import { Route as PersonnelRecruitmentRouteImport } from './routes/personnel.recruitment'
+import { Route as PersonnelRegularizationRouteImport } from './routes/personnel.regularization'
+import { Route as PersonnelVolunteerRouteImport } from './routes/personnel.volunteer'
+import { Route as AdminPersonnelIndexRouteImport } from './routes/admin.personnel.index'
+import { Route as AdminPersonnelIdRouteImport } from './routes/admin.personnel.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminBranchesRoute = AdminBranchesRouteImport.update({
+  id: '/branches',
+  path: '/branches',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminRecruitmentRoute = AdminRecruitmentRouteImport.update({
+  id: '/recruitment',
+  path: '/recruitment',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminRegularizationRoute = AdminRegularizationRouteImport.update({
+  id: '/regularization',
+  path: '/regularization',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminReportsRoute = AdminReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminVolunteersRoute = AdminVolunteersRouteImport.update({
+  id: '/volunteers',
+  path: '/volunteers',
+  getParentRoute: () => AdminRoute,
+} as any)
+const PersonnelIndexRoute = PersonnelIndexRouteImport.update({
+  id: '/personnel/',
+  path: '/personnel/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PersonnelRecruitmentRoute = PersonnelRecruitmentRouteImport.update({
+  id: '/personnel/recruitment',
+  path: '/personnel/recruitment',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PersonnelRegularizationRoute = PersonnelRegularizationRouteImport.update({
+  id: '/personnel/regularization',
+  path: '/personnel/regularization',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PersonnelVolunteerRoute = PersonnelVolunteerRouteImport.update({
+  id: '/personnel/volunteer',
+  path: '/personnel/volunteer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminPersonnelIndexRoute = AdminPersonnelIndexRouteImport.update({
+  id: '/personnel/',
+  path: '/personnel/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPersonnelIdRoute = AdminPersonnelIdRouteImport.update({
+  id: '/personnel/$id',
+  path: '/personnel/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/contact': typeof ContactRoute
+  '/services': typeof ServicesRoute
+  '/admin/branches': typeof AdminBranchesRoute
+  '/admin/recruitment': typeof AdminRecruitmentRoute
+  '/admin/regularization': typeof AdminRegularizationRoute
+  '/admin/reports': typeof AdminReportsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/volunteers': typeof AdminVolunteersRoute
+  '/personnel/recruitment': typeof PersonnelRecruitmentRoute
+  '/personnel/regularization': typeof PersonnelRegularizationRoute
+  '/personnel/volunteer': typeof PersonnelVolunteerRoute
+  '/admin/': typeof AdminIndexRoute
+  '/personnel/': typeof PersonnelIndexRoute
+  '/admin/personnel/$id': typeof AdminPersonnelIdRoute
+  '/admin/personnel/': typeof AdminPersonnelIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/contact': typeof ContactRoute
+  '/services': typeof ServicesRoute
+  '/admin/branches': typeof AdminBranchesRoute
+  '/admin/recruitment': typeof AdminRecruitmentRoute
+  '/admin/regularization': typeof AdminRegularizationRoute
+  '/admin/reports': typeof AdminReportsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/volunteers': typeof AdminVolunteersRoute
+  '/personnel/recruitment': typeof PersonnelRecruitmentRoute
+  '/personnel/regularization': typeof PersonnelRegularizationRoute
+  '/personnel/volunteer': typeof PersonnelVolunteerRoute
+  '/admin': typeof AdminIndexRoute
+  '/personnel': typeof PersonnelIndexRoute
+  '/admin/personnel/$id': typeof AdminPersonnelIdRoute
+  '/admin/personnel': typeof AdminPersonnelIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/contact': typeof ContactRoute
+  '/services': typeof ServicesRoute
+  '/admin/branches': typeof AdminBranchesRoute
+  '/admin/recruitment': typeof AdminRecruitmentRoute
+  '/admin/regularization': typeof AdminRegularizationRoute
+  '/admin/reports': typeof AdminReportsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/volunteers': typeof AdminVolunteersRoute
+  '/personnel/recruitment': typeof PersonnelRecruitmentRoute
+  '/personnel/regularization': typeof PersonnelRegularizationRoute
+  '/personnel/volunteer': typeof PersonnelVolunteerRoute
+  '/admin/': typeof AdminIndexRoute
+  '/personnel/': typeof PersonnelIndexRoute
+  '/admin/personnel/$id': typeof AdminPersonnelIdRoute
+  '/admin/personnel/': typeof AdminPersonnelIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/admin'
+    | '/contact'
+    | '/services'
+    | '/admin/branches'
+    | '/admin/recruitment'
+    | '/admin/regularization'
+    | '/admin/reports'
+    | '/admin/settings'
+    | '/admin/volunteers'
+    | '/personnel/recruitment'
+    | '/personnel/regularization'
+    | '/personnel/volunteer'
+    | '/admin/'
+    | '/personnel/'
+    | '/admin/personnel/$id'
+    | '/admin/personnel/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/about'
+    | '/contact'
+    | '/services'
+    | '/admin/branches'
+    | '/admin/recruitment'
+    | '/admin/regularization'
+    | '/admin/reports'
+    | '/admin/settings'
+    | '/admin/volunteers'
+    | '/personnel/recruitment'
+    | '/personnel/regularization'
+    | '/personnel/volunteer'
+    | '/admin'
+    | '/personnel'
+    | '/admin/personnel/$id'
+    | '/admin/personnel'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/admin'
+    | '/contact'
+    | '/services'
+    | '/admin/branches'
+    | '/admin/recruitment'
+    | '/admin/regularization'
+    | '/admin/reports'
+    | '/admin/settings'
+    | '/admin/volunteers'
+    | '/personnel/recruitment'
+    | '/personnel/regularization'
+    | '/personnel/volunteer'
+    | '/admin/'
+    | '/personnel/'
+    | '/admin/personnel/$id'
+    | '/admin/personnel/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  AdminRoute: typeof AdminRouteWithChildren
+  ContactRoute: typeof ContactRoute
+  ServicesRoute: typeof ServicesRoute
+  PersonnelRecruitmentRoute: typeof PersonnelRecruitmentRoute
+  PersonnelRegularizationRoute: typeof PersonnelRegularizationRoute
+  PersonnelVolunteerRoute: typeof PersonnelVolunteerRoute
+  PersonnelIndexRoute: typeof PersonnelIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +262,164 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/branches': {
+      id: '/admin/branches'
+      path: '/branches'
+      fullPath: '/admin/branches'
+      preLoaderRoute: typeof AdminBranchesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/recruitment': {
+      id: '/admin/recruitment'
+      path: '/recruitment'
+      fullPath: '/admin/recruitment'
+      preLoaderRoute: typeof AdminRecruitmentRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/regularization': {
+      id: '/admin/regularization'
+      path: '/regularization'
+      fullPath: '/admin/regularization'
+      preLoaderRoute: typeof AdminRegularizationRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/reports': {
+      id: '/admin/reports'
+      path: '/reports'
+      fullPath: '/admin/reports'
+      preLoaderRoute: typeof AdminReportsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/volunteers': {
+      id: '/admin/volunteers'
+      path: '/volunteers'
+      fullPath: '/admin/volunteers'
+      preLoaderRoute: typeof AdminVolunteersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/personnel/': {
+      id: '/personnel/'
+      path: '/personnel'
+      fullPath: '/personnel/'
+      preLoaderRoute: typeof PersonnelIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personnel/recruitment': {
+      id: '/personnel/recruitment'
+      path: '/personnel/recruitment'
+      fullPath: '/personnel/recruitment'
+      preLoaderRoute: typeof PersonnelRecruitmentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personnel/regularization': {
+      id: '/personnel/regularization'
+      path: '/personnel/regularization'
+      fullPath: '/personnel/regularization'
+      preLoaderRoute: typeof PersonnelRegularizationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personnel/volunteer': {
+      id: '/personnel/volunteer'
+      path: '/personnel/volunteer'
+      fullPath: '/personnel/volunteer'
+      preLoaderRoute: typeof PersonnelVolunteerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/personnel/': {
+      id: '/admin/personnel/'
+      path: '/personnel'
+      fullPath: '/admin/personnel/'
+      preLoaderRoute: typeof AdminPersonnelIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/personnel/$id': {
+      id: '/admin/personnel/$id'
+      path: '/personnel/$id'
+      fullPath: '/admin/personnel/$id'
+      preLoaderRoute: typeof AdminPersonnelIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminBranchesRoute: typeof AdminBranchesRoute
+  AdminRecruitmentRoute: typeof AdminRecruitmentRoute
+  AdminRegularizationRoute: typeof AdminRegularizationRoute
+  AdminReportsRoute: typeof AdminReportsRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminVolunteersRoute: typeof AdminVolunteersRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminPersonnelIdRoute: typeof AdminPersonnelIdRoute
+  AdminPersonnelIndexRoute: typeof AdminPersonnelIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminBranchesRoute: AdminBranchesRoute,
+  AdminRecruitmentRoute: AdminRecruitmentRoute,
+  AdminRegularizationRoute: AdminRegularizationRoute,
+  AdminReportsRoute: AdminReportsRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
+  AdminVolunteersRoute: AdminVolunteersRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminPersonnelIdRoute: AdminPersonnelIdRoute,
+  AdminPersonnelIndexRoute: AdminPersonnelIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  AdminRoute: AdminRouteWithChildren,
+  ContactRoute: ContactRoute,
+  ServicesRoute: ServicesRoute,
+  PersonnelRecruitmentRoute: PersonnelRecruitmentRoute,
+  PersonnelRegularizationRoute: PersonnelRegularizationRoute,
+  PersonnelVolunteerRoute: PersonnelVolunteerRoute,
+  PersonnelIndexRoute: PersonnelIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
