@@ -13,6 +13,12 @@ npm i
 npm run dev
 ```
 
+## Vercel deployment
+
+This is a server-rendered TanStack Start app. The Nitro Vite plugin packages the server for
+Vercel; set the Vercel project root to this repository, use `npm run build`, and leave the output
+directory unset so Vercel can use Nitro's generated deployment output.
+
 ## Applicant status lookup
 
 Applicants can check an application using their reference number. The public lookup returns only
