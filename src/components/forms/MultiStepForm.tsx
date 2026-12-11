@@ -8,6 +8,7 @@ import {
   type Field, type FormConfig, type Value, type Values,
 } from "@/lib/forms/engine";
 import { site } from "@/lib/site";
+import { supabaseConfig } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
 const control = "block w-full border border-input bg-background px-3 py-2.5 text-sm outline-hidden focus:border-primary focus:ring-2 focus:ring-ring/30 aria-invalid:border-destructive";
@@ -193,15 +194,12 @@ export function MultiStepForm({ config }: { config: FormConfig }) {
 
       body.append("payload", JSON.stringify(payload));
 
-      const baseUrl = import.meta.env.VITE_SUPABASE_URL;
-      const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-      if (!baseUrl || !anonKey) {
-        throw new Error("The application service is not configured. Please contact Academy Guards.");
-      }
-
-      const response = await fetch(`${baseUrl}/functions/v1/submit-application`, {
+      const response = await fetch(`${supabaseConfig.url}/functions/v1/submit-application`, {
         method: "POST",
-        headers: { apikey: anonKey },
+        headers: {
+          apikey: supabaseConfig.anonKey,
+          Authorization: `Bearer ${supabaseConfig.anonKey}`,
+        },
         body,
       });
 
