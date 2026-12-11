@@ -298,7 +298,10 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         entity_id: target,
         details: { source: "admin-dashboard" },
       });
-      if (error) setDataError("The action completed, but the audit log could not be written.");
+      if (error)
+        setDataError(
+          `The action completed, but the audit log could not be written: ${error.message}`,
+        );
     },
     [role, session],
   );
@@ -365,6 +368,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       setStatus: async (id, status) => {
         if (!permissions[role].manage) return;
         const item = submissions.find((s) => s.id === id);
+        if (item?.status === status) return;
         const dbStatus: Record<Status, ApplicationRow["status"]> = {
           Submitted: "submitted",
           "Under Review": "under_review",
@@ -372,20 +376,48 @@ export function AdminProvider({ children }: { children: ReactNode }) {
           Approved: "approved",
           Rejected: "rejected",
         };
-        const { error } = await supabase
+        const { data, error } = await supabase
           .from("applications")
           .update({
             status: dbStatus[status],
             reviewed_at: new Date().toISOString(),
             reviewed_by: session?.user.id ?? null,
           })
-          .eq("id", id);
+          .eq("id", id)
+          .select("id")
+          .maybeSingle();
         if (error) {
           setDataError(error.message);
           return;
         }
+        if (!data) {
+          setDataError(
+            "The status was not saved. Your account may not have permission to review applications.",
+          );
+          return;
+        }
         setSubmissions((list) => list.map((s) => (s.id === id ? { ...s, status } : s)));
         await log(`Status changed to “${status}”`, item?.reference ?? id);
+        try {
+          const { data, error: notificationError } = await supabase.functions.invoke(
+            "notify-application-status",
+            { body: { applicationId: id } },
+          );
+          if (notificationError || data?.success !== true) {
+            setDataError(
+              `Status updated, but the applicant was not notified. ${
+                notificationError?.message ??
+                (typeof data?.error === "string" ? data.error : "Please try again.")
+              }`,
+            );
+          }
+        } catch (error) {
+          setDataError(
+            `Status updated, but the applicant was not notified. ${
+              error instanceof Error ? error.message : "Please try again."
+            }`,
+          );
+        }
       },
       addNote: async (id, text) => {
         if (!permissions[role].manage) return;
