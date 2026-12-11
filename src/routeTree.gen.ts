@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ApplicationStatusRouteImport } from './routes/application-status'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -41,6 +42,11 @@ const AboutRoute = AboutRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApplicationStatusRoute = ApplicationStatusRouteImport.update({
+  id: '/application-status',
+  path: '/application-status',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -123,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
+  '/application-status': typeof ApplicationStatusRoute
   '/contact': typeof ContactRoute
   '/services': typeof ServicesRoute
   '/admin/branches': typeof AdminBranchesRoute
@@ -142,6 +149,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/application-status': typeof ApplicationStatusRoute
   '/contact': typeof ContactRoute
   '/services': typeof ServicesRoute
   '/admin/branches': typeof AdminBranchesRoute
@@ -163,6 +171,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
+  '/application-status': typeof ApplicationStatusRoute
   '/contact': typeof ContactRoute
   '/services': typeof ServicesRoute
   '/admin/branches': typeof AdminBranchesRoute
@@ -185,6 +194,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/admin'
+    | '/application-status'
     | '/contact'
     | '/services'
     | '/admin/branches'
@@ -204,6 +214,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/application-status'
     | '/contact'
     | '/services'
     | '/admin/branches'
@@ -224,6 +235,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/admin'
+    | '/application-status'
     | '/contact'
     | '/services'
     | '/admin/branches'
@@ -245,6 +257,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRouteWithChildren
+  ApplicationStatusRoute: typeof ApplicationStatusRoute
   ContactRoute: typeof ContactRoute
   ServicesRoute: typeof ServicesRoute
   PersonnelRecruitmentRoute: typeof PersonnelRecruitmentRoute
@@ -274,6 +287,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/application-status': {
+      id: '/application-status'
+      path: '/application-status'
+      fullPath: '/application-status'
+      preLoaderRoute: typeof ApplicationStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -414,6 +434,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AdminRoute: AdminRouteWithChildren,
+  ApplicationStatusRoute: ApplicationStatusRoute,
   ContactRoute: ContactRoute,
   ServicesRoute: ServicesRoute,
   PersonnelRecruitmentRoute: PersonnelRecruitmentRoute,

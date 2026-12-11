@@ -13,6 +13,17 @@ npm i
 npm run dev
 ```
 
+## Applicant status lookup
+
+Applicants can check an application using their reference number. The public lookup returns only
+the current status and is limited to five attempts per IP address every 15 minutes. Apply the
+database migration and deploy the Edge Function:
+
+```sh
+supabase db push
+supabase functions deploy check-application-status
+```
+
 ## Applicant status email notifications
 
 Status changes are emailed through the `notify-application-status` Supabase Edge Function.
@@ -23,6 +34,5 @@ supabase secrets set RESEND_API_KEY=... STATUS_NOTIFICATION_FROM=...
 supabase functions deploy notify-application-status
 ```
 
-Apply database migrations with `supabase db push`. Do not commit provider keys. If email delivery
-fails, the status remains updated and the admin dashboard reports that the applicant was not
-notified.
+Do not commit provider keys. If email delivery fails, the status remains updated and the admin
+dashboard reports that the applicant was not notified.

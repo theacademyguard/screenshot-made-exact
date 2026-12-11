@@ -74,6 +74,11 @@ function SiteHeader() {
                   Overview of all pathways
                 </Link>
               </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/application-status" className="cursor-pointer text-muted-foreground">
+                  Check application status
+                </Link>
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           <Link to="/contact" className={navLink} activeProps={activeNav}>
@@ -113,6 +118,13 @@ function SiteHeader() {
                   {p.title}
                 </Link>
               ))}
+              <Link
+                to="/application-status"
+                onClick={close}
+                className="py-2 text-sm font-semibold text-primary"
+              >
+                Check application status
+              </Link>
             </div>
             <Link to="/contact" onClick={close} className={`${navLink} py-3`}>
               Contact Us
@@ -146,6 +158,11 @@ function SiteFooter() {
             <li><Link to="/" className={footLink}>Home</Link></li>
             <li><Link to="/about" className={footLink}>About Us</Link></li>
             <li><Link to="/services" className={footLink}>Services</Link></li>
+            <li>
+              <Link to="/application-status" className={footLink}>
+                Check application status
+              </Link>
+            </li>
             <li><Link to="/contact" className={footLink}>Contact Us</Link></li>
           </ul>
         </div>

@@ -242,6 +242,13 @@ export function MultiStepForm({ config }: { config: FormConfig }) {
             <p className="mt-6 border-l-4 border-warning bg-muted p-4 text-left text-sm leading-relaxed text-foreground/85">
               Your application has been securely received. Keep your reference number for future enquiries. For assistance, contact {site.phone}.
             </p>
+            <p className="mt-4 text-sm text-muted-foreground">
+              You can use this reference to{" "}
+              <Link to="/application-status" className="font-semibold text-primary hover:underline">
+                check your application status
+              </Link>
+              .
+            </p>
             <Button asChild className="mt-6" variant="outline"><Link to="/personnel">Back to Personnel &amp; Applications</Link></Button>
           </div>
         ) : (
