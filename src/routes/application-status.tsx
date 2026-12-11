@@ -7,7 +7,7 @@ import { PageHero } from "@/components/site/blocks";
 import { SiteShell } from "@/components/site/SiteShell";
 import { pageHead } from "@/lib/seo";
 import { site } from "@/lib/site";
-import { supabaseConfig } from "@/lib/supabase";
+import { getSupabaseConfig } from "@/lib/supabase";
 
 export const Route = createFileRoute("/application-status")({
   head: () =>
@@ -67,6 +67,7 @@ function ApplicationStatus() {
     setLoading(true);
 
     try {
+      const supabaseConfig = getSupabaseConfig();
       const response = await fetch(`${supabaseConfig.url}/functions/v1/check-application-status`, {
         method: "POST",
         headers: {
@@ -80,7 +81,9 @@ function ApplicationStatus() {
         status?: unknown;
         error?: unknown;
       };
-      if (!response.ok || typeof result.status !== "string" || !statusCopy[result.status]) {
+      const currentStatus =
+        typeof result.status === "string" ? statusCopy[result.status] : undefined;
+      if (!response.ok || !currentStatus) {
         throw new Error(
           response.status === 429
             ? "Too many attempts. Please wait a few minutes before trying again."
@@ -90,7 +93,7 @@ function ApplicationStatus() {
         );
       }
 
-      setStatus(statusCopy[result.status]);
+      setStatus(currentStatus);
     } catch (requestError) {
       setError(
         requestError instanceof TypeError

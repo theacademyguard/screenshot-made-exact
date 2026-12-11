@@ -1,4 +1,4 @@
-import { supabaseConfig } from "./supabase";
+import { getSupabaseConfig } from "./supabase";
 
 export interface SupabaseConnectivityResult {
   ok: boolean;
@@ -10,6 +10,7 @@ export interface SupabaseConnectivityResult {
 
 export async function testSupabaseConnection(): Promise<SupabaseConnectivityResult> {
   try {
+    const supabaseConfig = getSupabaseConfig();
     const serviceResponse = await fetch(`${supabaseConfig.url}/auth/v1/health`, {
       headers: {
         apikey: supabaseConfig.anonKey,

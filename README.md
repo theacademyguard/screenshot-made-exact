@@ -24,8 +24,8 @@ Configure these variables in the Vercel project for Production and Preview envir
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_ANON_KEY`
 
-Redeploy after adding or changing environment variables. Without them, form routes may render
-an application error.
+Redeploy after adding or changing environment variables. Form pages can still be opened without
+these settings, but submissions and Supabase-backed features require them.
 
 ## Applicant status lookup
 

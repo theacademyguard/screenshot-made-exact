@@ -7,7 +7,7 @@ import { PageHero } from "@/components/site/blocks";
 import { SiteShell } from "@/components/site/SiteShell";
 import { pageHead } from "@/lib/seo";
 import { site } from "@/lib/site";
-import { supabaseConfig } from "@/lib/supabase";
+import { getSupabaseConfig } from "@/lib/supabase";
 
 export const Route = createFileRoute("/contact")({
   head: () => pageHead("Contact Us", "Contact Academy Guards by phone or email. Lagos, Nigeria."),
@@ -28,6 +28,7 @@ function Contact() {
     const form = e.currentTarget;
     const values = new FormData(form);
     try {
+      const supabaseConfig = getSupabaseConfig();
       const response = await fetch(`${supabaseConfig.url}/functions/v1/submit-contact`, {
         method: "POST",
         headers: {

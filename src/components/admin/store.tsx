@@ -10,7 +10,7 @@ import {
 import type { Session } from "@supabase/supabase-js";
 
 import { permissions, type Role, type Status, type Submission } from "@/lib/admin/data";
-import { supabase } from "@/lib/supabase";
+import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 import type {
   AdminProfileRow,
   ApplicationDetailRow,
@@ -53,7 +53,12 @@ interface Store {
   resetPassword: (email: string) => Promise<void>;
   updatePersonnel: (
     id: string,
-    changes: Partial<Pick<PersonnelRow, "full_name" | "phone" | "email" | "branch_id" | "personnel_type" | "status">>,
+    changes: Partial<
+      Pick<
+        PersonnelRow,
+        "full_name" | "phone" | "email" | "branch_id" | "personnel_type" | "status"
+      >
+    >,
   ) => Promise<void>;
   saveBranch: (branch: Partial<BranchRow> & { name: string }) => Promise<void>;
 }
@@ -77,6 +82,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       setLoading(true);
       setDataError("");
       try {
+        const supabase = getSupabaseClient();
         const profileResult = await supabase
           .from("admin_profiles")
           .select("user_id,full_name,role,is_active")
@@ -264,6 +270,14 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
+    if (!isSupabaseConfigured()) {
+      setAuthError(
+        "Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in the deployment environment.",
+      );
+      setLoading(false);
+      return;
+    }
+    const supabase = getSupabaseClient();
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       if (data.session) void loadData(data.session);
@@ -285,27 +299,46 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(async (email: string, password: string) => {
     setAuthError("");
+    let supabase;
+    try {
+      supabase = getSupabaseClient();
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : "Supabase is not configured.");
+      return;
+    }
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) setAuthError(error.message);
   }, []);
 
   const signOut = useCallback(async () => {
+    const supabase = getSupabaseClient();
     await supabase.auth.signOut();
   }, []);
 
   const resetPassword = useCallback(async (email: string) => {
     setAuthError("");
+    let supabase;
+    try {
+      supabase = getSupabaseClient();
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : "Supabase is not configured.");
+      return;
+    }
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${window.location.origin}/admin`,
     });
     if (error) setAuthError(error.message);
-    else setAuthError("If an administrator account exists for that email, a recovery link has been sent.");
+    else
+      setAuthError(
+        "If an administrator account exists for that email, a recovery link has been sent.",
+      );
   }, []);
 
   const log = useCallback(
     async (action: string, target: string) => {
       setAudit((a) => [{ at: new Date().toISOString(), by: role, action, target }, ...a]);
       if (!session) return;
+      const supabase = getSupabaseClient();
       const { error } = await supabase.from("audit_logs").insert({
         actor_user_id: session.user.id,
         action,
@@ -325,6 +358,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     async (document: ApplicationDocumentRow) => {
       if (!permissions[role].sensitive)
         throw new Error("This role cannot access application documents.");
+      const supabase = getSupabaseClient();
       const { data, error } = await supabase.storage
         .from(document.bucket_id)
         .createSignedUrl(document.storage_path, 300);
@@ -355,6 +389,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       resetPassword,
       setCampDays: async (dates) => {
         if (!permissions[role].manageCampDates) return;
+        const supabase = getSupabaseClient();
         const additions = dates.filter((date) => !campDays.includes(date));
         const removals = campDays.filter((date) => !dates.includes(date));
         for (const date of additions) {
@@ -384,6 +419,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       resetPassword,
       updatePersonnel: async (id, changes) => {
         if (!permissions[role].manage) return;
+        const supabase = getSupabaseClient();
         const { data, error } = await supabase
           .from("personnel")
           .update(changes)
@@ -395,16 +431,21 @@ export function AdminProvider({ children }: { children: ReactNode }) {
           return;
         }
         if (!data) {
-          setDataError("The personnel record was not updated. Your account may not have permission.");
+          setDataError(
+            "The personnel record was not updated. Your account may not have permission.",
+          );
           return;
         }
         setPersonnelRows((rows) =>
-          rows.map((row) => (row.id === id ? { ...row, ...changes, updated_at: new Date().toISOString() } : row)),
+          rows.map((row) =>
+            row.id === id ? { ...row, ...changes, updated_at: new Date().toISOString() } : row,
+          ),
         );
         await log("Personnel record updated", id);
       },
       saveBranch: async (branch) => {
         if (!permissions[role].manage) return;
+        const supabase = getSupabaseClient();
         if (branch.id) {
           const { error } = await supabase
             .from("branches")
@@ -437,6 +478,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       },
       setStatus: async (id, status) => {
         if (!permissions[role].manage) return;
+        const supabase = getSupabaseClient();
         const item = submissions.find((s) => s.id === id);
         if (item?.status === status) return;
         const dbStatus: Record<Status, ApplicationRow["status"]> = {
@@ -469,10 +511,12 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         setSubmissions((list) => list.map((s) => (s.id === id ? { ...s, status } : s)));
         await log(`Status changed to “${status}”`, item?.reference ?? id);
         if (status === "Approved" && item?.category !== "volunteer") {
-          const { error: personnelError } =
-            await supabase.rpc("approve_application_and_create_personnel", {
+          const { error: personnelError } = await supabase.rpc(
+            "approve_application_and_create_personnel",
+            {
               p_application_id: id,
-            });
+            },
+          );
           if (personnelError) {
             setDataError(
               `The application was approved, but the personnel record could not be created: ${personnelError.message}`,
@@ -504,6 +548,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       },
       addNote: async (id, text) => {
         if (!permissions[role].manage) return;
+        const supabase = getSupabaseClient();
         const item = submissions.find((s) => s.id === id);
         const { error } = await supabase.from("application_notes").insert({
           application_id: id,
