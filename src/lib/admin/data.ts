@@ -11,10 +11,13 @@ export type Category = "recruitment" | "regularization" | "volunteer";
 export const ROLES = ["Super Administrator", "Reviewing Officer", "Read-only Officer"] as const;
 export type Role = (typeof ROLES)[number];
 
-export const permissions: Record<Role, { sensitive: boolean; manage: boolean; export: boolean }> = {
-  "Super Administrator": { sensitive: true, manage: true, export: true },
-  "Reviewing Officer": { sensitive: true, manage: true, export: false },
-  "Read-only Officer": { sensitive: false, manage: false, export: false },
+export const permissions: Record<
+  Role,
+  { sensitive: boolean; manage: boolean; manageCampDates: boolean; export: boolean }
+> = {
+  "Super Administrator": { sensitive: true, manage: true, manageCampDates: true, export: true },
+  "Reviewing Officer": { sensitive: true, manage: true, manageCampDates: false, export: false },
+  "Read-only Officer": { sensitive: false, manage: false, manageCampDates: false, export: false },
 };
 
 export interface Note {

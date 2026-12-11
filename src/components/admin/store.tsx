@@ -335,7 +335,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       log,
       campDays,
       setCampDays: async (dates) => {
-        if (!permissions[role].manage) return;
+        if (!permissions[role].manageCampDates) return;
         const additions = dates.filter((date) => !campDays.includes(date));
         const removals = campDays.filter((date) => !dates.includes(date));
         for (const date of additions) {

@@ -38,7 +38,7 @@ function SettingsPage() {
                   className="flex items-center gap-2 border border-input px-2.5 py-1 text-sm"
                 >
                   {fmtDate(campDate)}
-                  {can.manage && (
+                  {can.manageCampDates && (
                     <button
                       type="button"
                       className="text-muted-foreground hover:text-destructive"
@@ -54,7 +54,7 @@ function SettingsPage() {
               ))}
             </ul>
           )}
-          {can.manage && (
+          {can.manageCampDates && (
             <form
               className="mt-4 flex gap-2"
               onSubmit={(event) => {
