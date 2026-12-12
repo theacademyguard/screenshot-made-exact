@@ -27,25 +27,32 @@ function Services() {
       <PageHero eyebrow="Services" title="Areas of service">
         A summary of the areas Academy Guards is organised around.
       </PageHero>
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+      <section className="mx-auto max-w-[88rem] px-4 py-20 sm:px-6 lg:px-10 lg:py-24">
         <SectionHeading eyebrow="Overview" title="What we are organised to do" />
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
+        <div className="mt-10 divide-y divide-border border-y border-border">
           {services.map((s, i) => {
             const Icon = icons[i] ?? ShieldCheck;
             return (
               <article
                 key={s.title}
-                className="grid grid-cols-[auto_minmax(0,1fr)] gap-6 border border-border bg-card p-8"
+                className="site-reveal grid gap-5 py-7 sm:grid-cols-[5rem_minmax(0,1fr)] sm:gap-8 sm:py-9"
               >
-                <span className="flex size-14 items-center justify-center bg-primary text-primary-foreground">
-                  <Icon className="size-7" aria-hidden />
-                </span>
-                <div>
-                  <h2 className="text-xl font-bold text-primary">{s.title}</h2>
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{s.text}</p>
-                  <ul className="mt-5 space-y-2 text-sm text-foreground/85">
+                <div className="flex items-start justify-between sm:block">
+                  <span className="text-xs font-bold tracking-widest text-brand-red">0{i + 1}</span>
+                  <Icon className="size-6 text-primary sm:mt-5" aria-hidden />
+                </div>
+                <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(15rem,0.7fr)] md:gap-10">
+                  <div>
+                    <h2 className="font-heading text-xl font-bold text-primary sm:text-2xl">
+                      {s.title}
+                    </h2>
+                    <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                      {s.text}
+                    </p>
+                  </div>
+                  <ul className="space-y-2 border-l-2 border-brand-red pl-5 text-sm text-foreground/85">
                     {(points[i] ?? []).map((p) => (
-                      <li key={p} className="flex items-center gap-2.5">
+                      <li key={p} className="flex items-start gap-2.5">
                         <span className="size-1.5 shrink-0 bg-brand-red" aria-hidden />
                         {p}
                       </li>

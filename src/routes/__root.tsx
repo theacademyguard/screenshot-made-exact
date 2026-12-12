@@ -77,10 +77,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Academy Guards" },
-      { name: "description", content: "Academy Guards — responsible security service, personnel development and the protection of people and communities." },
+      {
+        name: "description",
+        content:
+          "Academy Guards — responsible security service, personnel development and the protection of people and communities.",
+      },
       { name: "author", content: "Academy Guards" },
       { property: "og:title", content: "Academy Guards" },
-      { property: "og:description", content: "Academy Guards — responsible security service, personnel development and the protection of people and communities." },
+      {
+        property: "og:description",
+        content:
+          "Academy Guards — responsible security service, personnel development and the protection of people and communities.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -94,7 +102,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap",
       },
     ],
   }),

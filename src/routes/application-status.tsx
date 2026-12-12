@@ -20,7 +20,7 @@ export const Route = createFileRoute("/application-status")({
 });
 
 const input =
-  "mt-1.5 block w-full border border-input bg-background px-3 py-2.5 text-sm uppercase outline-hidden focus:border-primary focus:ring-2 focus:ring-ring/30";
+  "mt-2 block min-h-12 w-full border border-input bg-background px-3 py-3 text-base uppercase tracking-wider outline-hidden transition-colors focus:border-primary focus:ring-2 focus:ring-ring/30 sm:text-sm";
 
 const statusCopy: Record<string, { label: string; message: string }> = {
   submitted: {
@@ -113,21 +113,26 @@ function ApplicationStatus() {
         Enter the reference number you received after submitting your application. We will only
         display its current status.
       </PageHero>
-      <section className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-        <div className="border border-border border-t-4 border-t-primary bg-card p-6 sm:p-8">
+      <section className="site-reveal mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
+        <div className="border border-border bg-card p-6 sm:p-9">
           <div className="flex items-start gap-4">
             <span className="flex size-11 shrink-0 items-center justify-center bg-primary text-primary-foreground">
               <ShieldCheck className="size-5" aria-hidden />
             </span>
             <div>
-              <h2 className="text-xl font-extrabold text-primary">Application lookup</h2>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-red">
+                Secure lookup
+              </p>
+              <h2 className="mt-1 font-heading text-xl font-extrabold text-primary sm:text-2xl">
+                Application lookup
+              </h2>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                 Your reference number is private. Do not share it with anyone you do not trust.
               </p>
             </div>
           </div>
 
-          <form onSubmit={onSubmit} className="mt-7">
+          <form onSubmit={onSubmit} className="mt-7" aria-busy={loading}>
             <label htmlFor="application-reference" className="text-sm font-semibold">
               Reference number
             </label>
@@ -151,7 +156,12 @@ function ApplicationStatus() {
                 {error}
               </p>
             )}
-            <Button type="submit" className="mt-5" disabled={loading || !reference.trim()}>
+            <Button
+              type="submit"
+              size="lg"
+              className="mt-5"
+              disabled={loading || !reference.trim()}
+            >
               <Search aria-hidden />
               {loading ? "Checking…" : "Check status"}
             </Button>

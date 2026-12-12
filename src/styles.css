@@ -31,6 +31,8 @@
 
 @theme inline {
   --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Montserrat", ui-sans-serif, system-ui, sans-serif;
   --color-brand-red: var(--brand-red);
   --color-brand-red-foreground: var(--brand-red-foreground);
   --color-navy-deep: var(--navy-deep);
@@ -170,6 +172,65 @@
   h1,
   h2,
   h3 {
+    font-family: var(--font-heading);
     letter-spacing: -0.01em;
+  }
+}
+
+@layer components {
+  .site-shell {
+    font-family: var(--font-body);
+  }
+
+  .site-shell :where(a, button, input, select, textarea):focus-visible {
+    outline: 3px solid var(--brand-red);
+    outline-offset: 3px;
+  }
+
+  .site-shell :where(a, button) {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .site-shell :where(article, .site-interactive) {
+    transition:
+      border-color 180ms ease,
+      background-color 180ms ease,
+      color 180ms ease,
+      transform 180ms ease;
+  }
+
+  .site-shell .site-reveal {
+    animation: site-reveal 700ms both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 22%;
+  }
+
+  @keyframes site-reveal {
+    from {
+      opacity: 0.72;
+      transform: translateY(18px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@media (hover: hover) {
+  .site-shell .site-interactive:hover {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-shell *,
+  .site-shell *::before,
+  .site-shell *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

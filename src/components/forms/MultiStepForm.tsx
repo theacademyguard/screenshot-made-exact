@@ -31,7 +31,7 @@ import { getSupabaseConfig } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
 const control =
-  "block w-full border border-input bg-background px-3 py-2.5 text-sm outline-hidden focus:border-primary focus:ring-2 focus:ring-ring/30 aria-invalid:border-destructive";
+  "block min-h-12 w-full border border-input bg-background px-3 py-3 text-base outline-hidden transition-colors focus:border-primary focus:ring-2 focus:ring-ring/30 aria-invalid:border-destructive sm:text-sm";
 const todayIso = () => new Date().toISOString().slice(0, 10);
 const isWide = (f: Field) =>
   f.wide || ["textarea", "radio", "checkbox", "checkboxGroup", "file"].includes(f.type);
@@ -126,8 +126,8 @@ function FieldControl({
               <label
                 key={o}
                 className={cn(
-                  "flex cursor-pointer items-center gap-3 border px-3 py-2.5 text-sm",
-                  checked ? "border-primary bg-accent font-medium" : "border-input",
+                  "flex min-h-12 cursor-pointer items-center gap-3 border px-3 py-3 text-sm transition-colors hover:border-primary",
+                  checked ? "border-primary bg-accent font-medium" : "border-input bg-background",
                 )}
               >
                 <input
@@ -183,7 +183,7 @@ function FieldControl({
           <label
             htmlFor={id}
             className={cn(
-              "mt-2 flex cursor-pointer items-center gap-3 border border-dashed px-4 py-5 text-sm text-muted-foreground hover:border-primary hover:text-primary",
+              "mt-2 flex min-h-16 cursor-pointer items-center gap-3 border border-dashed px-4 py-5 text-sm text-muted-foreground transition-colors hover:border-primary hover:bg-muted hover:text-primary",
               error ? "border-destructive" : "border-input",
             )}
           >
@@ -395,28 +395,37 @@ export function MultiStepForm({ config }: { config: FormConfig }) {
   };
 
   if (!step) return null;
-  const percent = phase === "form" ? Math.round((index / total) * 100) : 100;
+  const percent = phase === "form" ? Math.round(((index + 1) / total) * 100) : 100;
 
   return (
     <div>
-      <section className="border-b-4 border-brand-red bg-primary text-primary-foreground">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <section className="relative isolate overflow-hidden border-b border-primary-foreground/15 bg-primary text-primary-foreground">
+        <div
+          className="absolute inset-y-0 right-0 hidden w-[26%] border-l border-brand-red/70 bg-navy-deep/40 lg:block"
+          aria-hidden
+        />
+        <div className="relative mx-auto max-w-[88rem] px-4 py-12 sm:px-6 lg:px-10 lg:py-16">
           <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.22em] text-primary-foreground/80">
             <span className="h-0.5 w-8 bg-brand-red" aria-hidden />
             {config.eyebrow}
           </p>
-          <h1 className="mt-3 text-3xl font-extrabold sm:text-4xl">{config.title}</h1>
+          <h1 className="mt-4 max-w-3xl font-heading text-3xl font-extrabold leading-tight tracking-[-0.035em] sm:text-4xl lg:text-5xl">
+            {config.title}
+          </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-primary-foreground/80 sm:text-base">
             {config.intro}
           </p>
         </div>
       </section>
 
-      <div ref={top} className="mx-auto max-w-6xl scroll-mt-32 px-4 py-10 sm:px-6">
+      <div
+        ref={top}
+        className="mx-auto max-w-[88rem] scroll-mt-32 px-4 py-10 sm:px-6 lg:px-10 lg:py-14"
+      >
         {phase === "done" ? (
           <div
             role="status"
-            className="mx-auto max-w-2xl border border-border border-t-4 border-t-success bg-card p-8 text-center"
+            className="mx-auto max-w-2xl border border-border border-t-2 border-t-success bg-card p-8 text-center sm:p-10"
           >
             <CheckCircle2 className="mx-auto size-14 text-success" aria-hidden />
             <h2 className="mt-4 text-2xl font-extrabold text-primary">Submission complete</h2>
@@ -448,14 +457,14 @@ export function MultiStepForm({ config }: { config: FormConfig }) {
             </Button>
           </div>
         ) : (
-          <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
-            <aside>
+          <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10">
+            <aside className="rounded-sm bg-muted p-4 sm:p-5 lg:bg-transparent lg:p-0">
               <div className="lg:sticky lg:top-36">
-                <p className="text-sm font-semibold text-primary" aria-live="polite">
+                <p className="font-heading text-sm font-bold text-primary" aria-live="polite">
                   {phase === "review" ? "Review your answers" : `Section ${index + 1} of ${total}`}
                 </p>
                 <div
-                  className="mt-2 h-2 bg-secondary"
+                  className="mt-3 h-2 bg-secondary"
                   role="progressbar"
                   aria-label="Form progress"
                   aria-valuemin={0}
@@ -463,7 +472,7 @@ export function MultiStepForm({ config }: { config: FormConfig }) {
                   aria-valuenow={percent}
                 >
                   <div
-                    className="h-full bg-brand-red transition-[width]"
+                    className="h-full bg-brand-red transition-[width] duration-300"
                     style={{ width: `${percent}%` }}
                   />
                 </div>
@@ -571,12 +580,14 @@ export function MultiStepForm({ config }: { config: FormConfig }) {
                   e.preventDefault();
                   next();
                 }}
-                className="border border-border bg-card p-6 sm:p-8"
+                className="border border-border bg-card p-5 sm:p-8 lg:p-9"
               >
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-red">
                   Section {step.letter}
                 </p>
-                <h2 className="mt-1 text-2xl font-extrabold text-primary">{step.title}</h2>
+                <h2 className="mt-1 font-heading text-2xl font-extrabold tracking-[-0.025em] text-primary sm:text-3xl">
+                  {step.title}
+                </h2>
                 {step.description && (
                   <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                     {step.description}
