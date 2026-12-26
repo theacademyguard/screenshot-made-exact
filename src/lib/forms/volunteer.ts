@@ -1,5 +1,5 @@
 import type { FormConfig } from "./engine";
-import { confirm, doc, GENDERS, nin, notices, photo, text } from "./shared";
+import { confirm, GENDERS, notices, photo, text } from "./shared";
 
 // Event-specific and deliberately short: no experience, CV or certificate questions.
 export function createVolunteerForm(days: readonly string[]): FormConfig {
@@ -24,7 +24,6 @@ export function createVolunteerForm(days: readonly string[]): FormConfig {
           { name: "email", label: "Email address", type: "email", help: "Optional." },
           { name: "address", label: "Residential address", type: "textarea", required: true },
           text("community", "Branch, mosque or community"),
-          nin,
         ],
       },
       {
@@ -78,19 +77,6 @@ export function createVolunteerForm(days: readonly string[]): FormConfig {
       },
       {
         letter: "D",
-        title: "Identification and Documents",
-        fields: [
-          doc("idDocument", "Valid means of identification", true),
-          doc(
-            "supportingDocument",
-            "Other supporting document",
-            false,
-            "Optional. JPG, PNG or PDF, up to 5 MB.",
-          ),
-        ],
-      },
-      {
-        letter: "E",
         title: "Declaration",
         notice: notices.volunteer,
         fields: [
