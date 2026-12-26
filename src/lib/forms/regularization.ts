@@ -27,8 +27,8 @@ export const regularizationForm: FormConfig = {
         { name: "phone", label: "Phone number", type: "tel", required: true },
         { name: "whatsapp", label: "WhatsApp number", type: "tel", required: true },
         { name: "email", label: "Email", type: "email", required: true },
-        { name: "identificationType", label: "Means of identification", type: "select", required: true, options: ["NIN", "Voter’s Card", "Driver’s Licence", "International Passport", "Other"] },
-        { name: "identificationDetails", label: "Identification number / details", type: "text", required: true, wide: true, showIf: (v) => typeof v["identificationType"] === "string" && v["identificationType"] !== "", help: "Enter the number or identifying details shown on the document you selected. No upload is required." },
+        { name: "identificationType", label: "Means of identification (optional)", type: "select", required: false, options: ["NIN", "Voter’s Card", "Driver’s Licence", "International Passport", "Other"] },
+        { name: "identificationDetails", label: "Identification number / details (optional)", type: "text", required: false, wide: true, showIf: (v) => typeof v["identificationType"] === "string" && v["identificationType"] !== "", help: "Enter the number or identifying details shown on the document you selected. No upload is required." },
       ],
     },
     {
