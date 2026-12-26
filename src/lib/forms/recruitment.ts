@@ -1,5 +1,5 @@
 import type { FormConfig } from "./engine";
-import { anyExceptNone, confirm, doc, GENDERS, is, MARITAL, nin, notices, photo, STATES, text, yesNo } from "./shared";
+import { anyExceptNone, confirm, COUNTRIES, doc, GENDERS, is, MARITAL, notices, photo, STATES, text, yesNo } from "./shared";
 
 // Mirrors the 18 sections (A–R) of the Academy Guards Recruitment Application Form.
 const consented = is("healthConsent", "I consent");
@@ -48,7 +48,7 @@ export const recruitmentForm: FormConfig = {
         text("cityOfOrigin", "City / District of origin", false, { showIf: (v) => typeof v["nationality"] === "string" && v["nationality"] !== "" && v["nationality"] !== "Nigeria" }),
         { name: "address", label: "Residential address", type: "textarea", required: true },
         { name: "phone", label: "Phone number", type: "tel", required: true },
-        { name: "whatsapp", label: "WhatsApp number", type: "tel", required: true },
+        { name: "whatsapp", label: "WhatsApp number (optional)", type: "tel", required: false, help: "Leave blank if your phone number is also your WhatsApp number." },
         { name: "email", label: "Email address", type: "email", required: true },
         { name: "identificationType", label: "Means of identification", type: "select", required: true, options: ["NIN", "Voter’s Card", "Driver’s Licence", "International Passport", "Other"] },
         { name: "identificationDetails", label: "Identification number / details", type: "text", required: true, wide: true, showIf: (v) => typeof v["identificationType"] === "string" && v["identificationType"] !== "", help: "Enter the number or identifying details shown on the document you selected. No upload is required." },
