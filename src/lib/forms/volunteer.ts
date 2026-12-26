@@ -20,7 +20,7 @@ export function createVolunteerForm(days: readonly string[]): FormConfig {
           { name: "gender", label: "Gender", type: "select", required: true, options: GENDERS },
           { name: "dob", label: "Date of birth", type: "date", required: true, pastOnly: true },
           { name: "phone", label: "Phone number", type: "tel", required: true },
-          { name: "whatsapp", label: "WhatsApp number", type: "tel", required: true },
+          { name: "whatsapp", label: "WhatsApp number (optional)", type: "tel", required: false, help: "Leave blank if your phone number is also your WhatsApp number." },
           { name: "email", label: "Email address", type: "email", help: "Optional." },
           { name: "address", label: "Residential address", type: "textarea", required: true },
           text("community", "Branch, mosque or community"),
