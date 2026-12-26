@@ -1,5 +1,5 @@
 import type { FormConfig } from "./engine";
-import { anyExceptNone, confirm, doc, GENDERS, MARITAL, nin, notices, photo, STATES, text } from "./shared";
+import { anyExceptNone, confirm, doc, GENDERS, MARITAL, notices, photo, STATES, text } from "./shared";
 import type { Values } from "./engine";
 
 const notSingle = (v: Values) => typeof v["maritalStatus"] === "string" && v["maritalStatus"] !== "" && v["maritalStatus"] !== "Single";
@@ -27,7 +27,8 @@ export const regularizationForm: FormConfig = {
         { name: "phone", label: "Phone number", type: "tel", required: true },
         { name: "whatsapp", label: "WhatsApp number", type: "tel", required: true },
         { name: "email", label: "Email", type: "email", required: true },
-        nin,
+        { name: "identificationType", label: "Means of identification", type: "select", required: true, options: ["NIN", "Voter’s Card", "Driver’s Licence", "International Passport", "Other"] },
+        { name: "identificationDetails", label: "Identification number / details", type: "text", required: true, wide: true, showIf: (v) => typeof v["identificationType"] === "string" && v["identificationType"] !== "", help: "Enter the number or identifying details shown on the document you selected. No upload is required." },
       ],
     },
     {
@@ -68,9 +69,9 @@ export const regularizationForm: FormConfig = {
       ],
     },
     {
-      letter: "F", title: "Document Uploads",
-      description: "Your passport photograph was already collected in Section A.",
-      fields: [doc("idDocument", "Valid means of identification", true), doc("supportingDocument", "Other supporting document", false, "Optional. JPG, PNG or PDF, up to 5 MB.")],
+      letter: "F", title: "Additional Supporting Document",
+      description: "Your selected means of identification is recorded in Section A. No identity-document upload is required. You may optionally provide another supporting document.",
+      fields: [doc("supportingDocument", "Other supporting document", false, "Optional. JPG, PNG or PDF, up to 5 MB.")],
     },
     {
       letter: "G", title: "Declaration and Consent", notice: notices.regularization,
