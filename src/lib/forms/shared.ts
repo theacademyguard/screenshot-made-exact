@@ -40,7 +40,7 @@ const common = (purpose: string, uses: string, extra: string[] = []) => [
   `Purpose: your personal data is collected and used strictly for ${uses}. It will not be used for unrelated purposes.`,
   ...extra,
   "Sharing: your data will not be sold, rented or commercially exploited. It is accessible only to authorised Academy Guards personnel with a need to see it, or where disclosure is required by law.",
-  "Security: access is role-based and restricted. Your NIN and identity documents are visible only to authorised administrators, and access is monitored.",
+  "Security: access is role-based and restricted. Personal data and any documents submitted are visible only to authorised personnel with a legitimate need to access them, and access is monitored.",
   "Your rights: you may request access to your data, correction of inaccurate data, deletion or restriction of processing (subject to legal limits), and you may withdraw consent at any time through official Academy Guards channels.",
   "Retention: your data is kept only for as long as necessary for the purpose above or as required by law, after which it is securely deleted or anonymised.",
 ];
@@ -66,7 +66,10 @@ export const notices = {
     paragraphs: common(
       "volunteer security support during the annual camp",
       "identifying volunteers, planning camp security duties, contacting you about your duties, and reaching your emergency contact if necessary",
-      ["Scope: this information is collected for the annual camp only. Volunteering does not create a permanent personnel record or membership of Academy Guards."],
+      [
+        "Scope: this information is collected for the annual camp only. Volunteering does not create a permanent personnel record or membership of Academy Guards.",
+        "Data minimisation: this volunteer form does not request your National Identification Number (NIN) or an uploaded identity document.",
+      ],
     ),
   },
 } as const;
