@@ -25,6 +25,7 @@ export interface Field {
   ageFrom?: string;
   accept?: readonly string[];
   showIf?: (v: Values) => boolean;
+  defaultValue?: string;
 }
 
 export interface Notice {
