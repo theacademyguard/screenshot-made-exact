@@ -2,13 +2,6 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { ArrowUpRight, ChevronDown, Mail, MapPin, Menu, Phone, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { pathways, site } from "@/lib/site";
 import { Logo } from "./Logo";
 
@@ -18,7 +11,11 @@ const activeNav = { className: "text-brand-red" };
 
 function SiteHeader() {
   const [open, setOpen] = useState(false);
-  const close = () => setOpen(false);
+  const [personnelMenuOpen, setPersonnelMenuOpen] = useState(false);
+  const close = () => {
+    setOpen(false);
+    setPersonnelMenuOpen(false);
+  };
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const personnelActive = pathname.startsWith("/personnel") || pathname === "/application-status";
 
