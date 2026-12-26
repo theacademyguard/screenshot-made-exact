@@ -280,7 +280,7 @@ function FieldControl({
 }
 
 export function MultiStepForm({ config }: { config: FormConfig }) {
-  const [values, setValues] = useState<Values>({});
+  const [values, setValues] = useState<Values>(() => Object.fromEntries(config.steps.flatMap((s) => s.fields.filter((f) => f.defaultValue !== undefined).map((f) => [f.name, f.defaultValue]))));
   const [index, setIndex] = useState(0);
   const [reached, setReached] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -305,7 +305,7 @@ export function MultiStepForm({ config }: { config: FormConfig }) {
     scrollTop();
   };
   const set = (name: string, v: Value) => {
-    setValues((prev) => ({ ...prev, [name]: v }));
+    setValues((prev) => ({ ...prev, [name]: v, ...(name === "nationality" ? { stateOfOrigin: "", lga: "", stateProvince: "", cityOfOrigin: "" } : {}) }));
     setErrors((prev) => {
       if (!(name in prev)) return prev;
       const next = { ...prev };
