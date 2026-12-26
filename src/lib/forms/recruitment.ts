@@ -48,7 +48,8 @@ export const recruitmentForm: FormConfig = {
         { name: "phone", label: "Phone number", type: "tel", required: true },
         { name: "whatsapp", label: "WhatsApp number", type: "tel", required: true },
         { name: "email", label: "Email address", type: "email", required: true },
-        nin,
+        { name: "identificationType", label: "Means of identification", type: "select", required: true, options: ["NIN", "Voter’s Card", "Driver’s Licence", "International Passport", "Other"] },
+        { name: "identificationDetails", label: "Identification number / details", type: "text", required: true, wide: true, showIf: (v) => typeof v["identificationType"] === "string" && v["identificationType"] !== "", help: "Enter the number or identifying details shown on the document you selected. No upload is required." },
       ],
     },
     {
@@ -171,9 +172,8 @@ export const recruitmentForm: FormConfig = {
     },
     {
       letter: "Q", title: "Document Uploads",
-      description: "Your passport photograph was collected in Section C, and certificates in Sections F and G. Upload the remaining documents here.",
+      description: "Your passport photograph was collected in Section C, and certificates in Sections F and G. Upload any additional supporting documents here, if applicable.",
       fields: [
-        doc("nationalId", "National ID", true, "NIN slip or National ID card. JPG, PNG or PDF, up to 5 MB."),
         doc("cv", "Curriculum Vitae (CV)", false),
         doc("guarantorLetter", "Guarantor letter (if required)", false),
       ],
