@@ -66,41 +66,55 @@ function SiteHeader() {
           <Link to="/services" className={navLink} activeProps={activeNav}>
             Services
           </Link>
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              className={`${navLink} flex items-center gap-1 outline-hidden focus-visible:text-brand-red ${personnelActive ? "text-brand-red" : ""}`}
+          <div className="relative">
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded={personnelMenuOpen}
+              onClick={() => setPersonnelMenuOpen((value) => !value)}
+              className={`${navLink} flex items-center gap-1 outline-hidden focus-visible:text-brand-red ${personnelActive || personnelMenuOpen ? "text-brand-red" : ""}`}
             >
-              Personnel &amp; Applications <ChevronDown className="size-4" aria-hidden />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-64">
-              {pathways.map((p) => (
-                <DropdownMenuItem key={p.key} asChild>
-                  <Link to={p.to} className="cursor-pointer font-medium" activeProps={activeNav}>
+              Personnel &amp; Applications
+              <ChevronDown className={`size-4 transition-transform ${personnelMenuOpen ? "rotate-180" : ""}`} aria-hidden />
+            </button>
+            {personnelMenuOpen && (
+              <div
+                role="menu"
+                aria-label="Personnel and application forms"
+                className="absolute left-0 top-full z-50 mt-3 w-72 border border-border bg-background p-2 shadow-xl"
+              >
+                {pathways.map((p) => (
+                  <Link
+                    key={p.key}
+                    to={p.to}
+                    role="menuitem"
+                    onClick={close}
+                    className="block px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted hover:text-brand-red"
+                    activeProps={{ className: "bg-muted text-brand-red" }}
+                  >
                     {p.title}
                   </Link>
-                </DropdownMenuItem>
-              ))}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
+                ))}
+                <div className="my-1 border-t border-border" />
                 <Link
                   to="/personnel"
-                  className="cursor-pointer text-muted-foreground"
-                  activeProps={activeNav}
+                  role="menuitem"
+                  onClick={close}
+                  className="block px-4 py-3 text-sm text-muted-foreground hover:bg-muted hover:text-brand-red"
                 >
                   Overview of all pathways
                 </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
                 <Link
                   to="/application-status"
-                  className="cursor-pointer text-muted-foreground"
-                  activeProps={activeNav}
+                  role="menuitem"
+                  onClick={close}
+                  className="block px-4 py-3 text-sm text-muted-foreground hover:bg-muted hover:text-brand-red"
                 >
                   Check application status
                 </Link>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+              </div>
+            )}
+          </div>
           <Link to="/contact" className={navLink} activeProps={activeNav}>
             Contact Us
           </Link>
