@@ -59,7 +59,9 @@ Deno.serve(async (request: Request) => {
     return json({ error: "A valid application type is required." }, 400);
   }
   const nin = cleanText(payload.nin, 11);
-  if (!/^\d{11}$/.test(nin)) return json({ error: "NIN must be exactly 11 digits." }, 400);
+  if (formType !== "volunteer" && !/^\d{11}$/.test(nin)) {
+    return json({ error: "NIN must be exactly 11 digits." }, 400);
+  }
   const fullName = cleanText(payload.fullName, 200);
   const phone = cleanText(payload.phone, 30);
   if (!fullName) return json({ error: "Full name is required." }, 400);
@@ -142,13 +144,17 @@ Deno.serve(async (request: Request) => {
       p_phone: phone,
       p_email: email || null,
       p_form_data: payload,
-      p_nin: nin,
+      p_nin: nin || null,
       p_health_data: healthData,
       p_health_consent: healthConsent,
     });
     if (error) {
       if (error.message.toLowerCase().includes("duplicate")) {
-        return json({ error: "An application has already been submitted with this NIN." }, 409);
+        return json({
+          error: nin
+            ? "An application has already been submitted with this NIN."
+            : "This application appears to have already been submitted.",
+        }, 409);
       }
       throw new Error(error.message);
     }
