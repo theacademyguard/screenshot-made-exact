@@ -58,10 +58,9 @@ Deno.serve(async (request: Request) => {
   if (formType !== "recruitment" && formType !== "regularization" && formType !== "volunteer") {
     return json({ error: "A valid application type is required." }, 400);
   }
+  // NIN is optional. Recruitment and regularization collect a selected
+  // identification type and its details in the form payload instead.
   const nin = cleanText(payload.nin, 11);
-  if (formType !== "volunteer" && !/^\d{11}$/.test(nin)) {
-    return json({ error: "NIN must be exactly 11 digits." }, 400);
-  }
   const fullName = cleanText(payload.fullName, 200);
   const phone = cleanText(payload.phone, 30);
   if (!fullName) return json({ error: "Full name is required." }, 400);
