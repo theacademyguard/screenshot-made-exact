@@ -1,5 +1,5 @@
 import type { FormConfig } from "./engine";
-import { anyExceptNone, confirm, doc, GENDERS, MARITAL, notices, photo, STATES, text } from "./shared";
+import { anyExceptNone, confirm, COUNTRIES, doc, GENDERS, MARITAL, notices, photo, STATES, text } from "./shared";
 import type { Values } from "./engine";
 
 const notSingle = (v: Values) => typeof v["maritalStatus"] === "string" && v["maritalStatus"] !== "" && v["maritalStatus"] !== "Single";
@@ -20,12 +20,14 @@ export const regularizationForm: FormConfig = {
         { name: "gender", label: "Gender", type: "select", required: true, options: GENDERS },
         { name: "dob", label: "Date of birth", type: "date", required: true, pastOnly: true },
         { name: "age", label: "Age", type: "age", ageFrom: "dob" },
-        text("nationality", "Nationality"),
-        { name: "stateOfOrigin", label: "State of origin", type: "select", required: true, options: STATES },
-        text("lga", "LGA"),
+        { name: "nationality", label: "Nationality", type: "select", required: true, options: COUNTRIES, defaultValue: "Nigeria" },
+        { name: "stateOfOrigin", label: "State of origin", type: "select", required: true, options: STATES, showIf: (v) => v["nationality"] === "Nigeria" },
+        text("lga", "Local Government Area", true, { showIf: (v) => v["nationality"] === "Nigeria" }),
+        text("stateProvince", "State / Province of origin", true, { showIf: (v) => typeof v["nationality"] === "string" && v["nationality"] !== "" && v["nationality"] !== "Nigeria" }),
+        text("cityOfOrigin", "City / District of origin", false, { showIf: (v) => typeof v["nationality"] === "string" && v["nationality"] !== "" && v["nationality"] !== "Nigeria" }),
         { name: "address", label: "Residential address", type: "textarea", required: true },
         { name: "phone", label: "Phone number", type: "tel", required: true },
-        { name: "whatsapp", label: "WhatsApp number", type: "tel", required: true },
+        { name: "whatsapp", label: "WhatsApp number (optional)", type: "tel", required: false, help: "Leave blank if your phone number is also your WhatsApp number." },
         { name: "email", label: "Email", type: "email", required: true },
         { name: "identificationType", label: "Means of identification (optional)", type: "select", required: false, options: ["NIN", "Voter’s Card", "Driver’s Licence", "International Passport", "Other"] },
         { name: "identificationDetails", label: "Identification number / details (optional)", type: "text", required: false, wide: true, showIf: (v) => typeof v["identificationType"] === "string" && v["identificationType"] !== "", help: "Enter the number or identifying details shown on the document you selected. No upload is required." },
